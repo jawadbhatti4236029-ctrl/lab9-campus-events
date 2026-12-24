@@ -1,0 +1,62 @@
+[
+    {
+        "id": 1,
+        "title": "Campus Welcome Fair",
+        "description": "Meet student clubs and explore campus activities.",
+        "date": "2026-08-20",
+        "time": "10:00",
+        "venue": "Main Lawn",
+        "category": "Community",
+        "poster": null
+    },
+    {
+        "id": 2,
+        "title": "Web Technologies Workshop",
+        "description": "A hands-on introduction to modern web development.",
+        "date": "2026-10-15",
+        "time": "14:00",
+        "venue": "Computer Lab 2",
+        "category": "Academic",
+        "poster": null
+    },
+    {
+        "id": 3,
+        "title": "Winter Music Night",
+        "description": "An evening of live performances by campus musicians.",
+        "date": "2026-12-28",
+        "time": "18:30",
+        "venue": "Auditorium",
+        "category": "Arts",
+        "poster": null
+    },
+    {
+        "id": 4,
+        "title": "Career Networking Session",
+        "description": "Connect with local employers and alumni.",
+        "date": "2027-01-10",
+        "time": "11:00",
+        "venue": "Conference Hall",
+        "category": "Careers",
+        "poster": null
+    },
+    {
+        "id": 5,
+        "title": "Spring Science Showcase",
+        "description": "Discover student research and interactive demonstrations.",
+        "date": "2027-02-06",
+        "time": "13:00",
+        "venue": "Science Building",
+        "category": "Academic",
+        "poster": null
+    },
+    {
+        "id": 6,
+        "title": "Campus Community Day",
+        "description": "Celebrate campus life with games, food, and activities.",
+        "date": "2027-03-12",
+        "time": "12:00",
+        "venue": "Central Quad",
+        "category": "Community",
+        "poster": null
+    }
+]

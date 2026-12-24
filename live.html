@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Events | Campus Events Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-content">
+        <a class="brand" href="events.php">Campus Events Manager</a>
+        <nav aria-label="Main navigation">
+            <a href="arrays.php">Arrays</a>
+            <a href="events.php">Events</a>
+            <a href="add.php">Add Event</a>
+            <a href="live.html" class="active" aria-current="page">Live Demo</a>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    <section class="intro">
+        <h1>Live Campus Events</h1>
+        <p>Browse event data loaded from the JSON API.</p>
+    </section>
+
+    <section class="section-card" aria-labelledby="filter-heading">
+        <h2 id="filter-heading">Filter events</h2>
+        <form id="filters">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="">All categories</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Talk">Talk</option>
+                <option value="Competition">Competition</option>
+                <option value="Social">Social</option>
+            </select>
+
+            <label for="when">When</label>
+            <select id="when" name="when">
+                <option value="upcoming">Upcoming</option>
+                <option value="past">Past</option>
+                <option value="all" selected>All events</option>
+            </select>
+
+            <button type="submit">Refresh</button>
+        </form>
+    </section>
+
+    <p id="status" role="status" aria-live="polite">Loading events...</p>
+    <section id="events" aria-label="Events"></section>
+</main>
+<footer class="site-footer">
+    <div class="container">
+        <p>Campus Events Manager</p>
+    </div>
+</footer>
+<script>
+    const form = document.querySelector('#filters');
+    const categorySelect = document.querySelector('#category');
+    const whenSelect = document.querySelector('#when');
+    const eventList = document.querySelector('#events');
+    const statusMessage = document.querySelector('#status');
+
+    function addDetail(card, label, value) {
+        if (value === undefined || value === null || value === '') {
+            return;
+        }
+        const detail = document.createElement('p');
+        detail.textContent = `${label}: ${String(value)}`;
+        card.append(detail);
+    }
+
+    function renderEvents(events) {
+        eventList.replaceChildren();
+        if (events.length === 0) {
+            const emptyMessage = document.createElement('p');
+            emptyMessage.className = 'card';
+            emptyMessage.textContent = 'No events match these filters.';
+            eventList.append(emptyMessage);
+            return;
+        }
+
+        for (const event of events) {
+            if (!event || typeof event !== 'object' || Array.isArray(event)) {
+                throw new Error('The API returned an invalid event record.');
+            }
+
+            const card = document.createElement('article');
+            card.className = 'card';
+            const title = document.createElement('h2');
+            title.textContent = typeof event.title === 'string' ? event.title : 'Untitled event';
+            card.append(title);
+            addDetail(card, 'Category', event.category);
+            addDetail(card, 'Date', event.date);
+            addDetail(card, 'Time', event.time);
+            addDetail(card, 'Place', event.place || event.venue);
+            addDetail(card, 'Seats', event.seats);
+            addDetail(card, 'Description', event.description);
+            eventList.append(card);
+        }
+    }
+
+    async function loadEvents() {
+        const parameters = new URLSearchParams();
+        if (categorySelect.value !== '') {
+            parameters.set('category', categorySelect.value);
+        }
+        parameters.set('when', whenSelect.value);
+        statusMessage.textContent = 'Loading events...';
+
+        try {
+            const response = await fetch(`api/events.php?${parameters.toString()}`, {
+                headers: { Accept: 'application/json' }
+            });
+            if (!response.ok) {
+                throw new Error(`Could not load events (HTTP ${response.status}).`);
+            }
+
+            const result = await response.json();
+            if (
+                !result
+                || !Number.isInteger(result.count)
+                || !Array.isArray(result.events)
+            ) {
+                throw new Error('The events API returned an invalid response.');
+            }
+
+            renderEvents(result.events);
+            statusMessage.textContent = `${result.count} event(s) loaded.`;
+        } catch (error) {
+            eventList.replaceChildren();
+            statusMessage.textContent = error instanceof Error
+                ? error.message
+                : 'A network error prevented loading events.';
+        }
+    }
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        loadEvents();
+    });
+
+    loadEvents();
+</script>
+</body>
+</html>
